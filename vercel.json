@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm install && npm run build:demo",
-  "outputDirectory": "dist-demo",
-  "installCommand": "npm install"
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm run build:demo",
+  "outputDirectory": "dist-demo"
 }
