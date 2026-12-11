@@ -37,6 +37,13 @@ export interface LiquidGlassOwnProps {
   /** Turbulence seed (for different noise patterns) */
   turbulenceSeed?: number
 
+  /**
+   * Edge refraction strength, from 0 (off, the default) to 1: the rim of the
+   * glass bends what is behind it, like a lens. It replaces the noise
+   * distortion. Chromium only; other browsers keep the regular effect
+   */
+  refraction?: number
+
   /** Additional inline styles */
   style?: CSSProperties
 

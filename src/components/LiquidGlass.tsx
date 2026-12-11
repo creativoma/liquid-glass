@@ -2,6 +2,7 @@ import { forwardRef, useId, useMemo } from 'react'
 import type { Ref } from 'react'
 import type { LiquidGlassComponent, LiquidGlassProps } from './types'
 import { useBrowserDetection } from '../hooks/useBrowserDetection'
+import { useRefraction } from '../hooks/useRefraction'
 
 // These elements only allow phrasing content, so the layers must be spans
 const PHRASING_ONLY = new Set<unknown>(['button', 'span', 'label'])
@@ -19,6 +20,7 @@ function LiquidGlassRender(
     displacementScale = 150,
     turbulenceBaseFrequency = '0.008 0.008',
     turbulenceSeed = 1.5,
+    refraction = 0,
     as: Component = 'div',
     style,
     disabled = false,
@@ -28,12 +30,22 @@ function LiquidGlassRender(
 ) {
   const filterId = useId()
   const cleanFilterId = `liquid-glass-${filterId.replace(/:/g, '-')}`
-  const { useSimplifiedFilter, prefersReducedTransparency } =
-    useBrowserDetection()
+  const {
+    useSimplifiedFilter,
+    prefersReducedTransparency,
+    supportsRefraction,
+  } = useBrowserDetection()
   const distort = !disabled && !prefersReducedTransparency
   const blur = prefersReducedTransparency
     ? Math.max(backdropBlur, REDUCED_TRANSPARENCY_BLUR)
     : backdropBlur
+  const { ref: backdropRef, lens } = useRefraction(
+    refraction,
+    distort && supportsRefraction && refraction > 0
+  )
+  const frost = lens
+    ? `url(#${cleanFilterId}) blur(${blur}px)`
+    : `blur(${blur}px)`
 
   const wrapperStyle = useMemo(
     () => ({
@@ -73,7 +85,36 @@ function LiquidGlassRender(
           style={{ position: 'absolute', width: 0, height: 0 }}
           suppressHydrationWarning
         >
-          {useSimplifiedFilter ? (
+          {lens ? (
+            // Edge refraction, applied to the backdrop itself. The map is in
+            // sRGB: linearRGB would shift its neutral value and skew the glass
+            <filter
+              id={cleanFilterId}
+              x={0}
+              y={0}
+              width={lens.width}
+              height={lens.height}
+              filterUnits="userSpaceOnUse"
+              colorInterpolationFilters="sRGB"
+            >
+              <feImage
+                href={lens.href}
+                x={0}
+                y={0}
+                width={lens.width}
+                height={lens.height}
+                preserveAspectRatio="none"
+                result="lens"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="lens"
+                scale={lens.scale}
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          ) : useSimplifiedFilter ? (
             // Simplified filter for Safari/iOS - uses only well-supported primitives
             // Note: displacementScale has no effect in this filter path
             <filter
@@ -141,15 +182,16 @@ function LiquidGlassRender(
 
       {!disabled && (
         <Layer
+          ref={backdropRef as Ref<never>}
           style={{
             position: 'absolute',
             inset: 0,
             zIndex: 0,
             overflow: 'hidden',
             borderRadius: 'inherit',
-            backdropFilter: `blur(${blur}px)`,
-            WebkitBackdropFilter: `blur(${blur}px)`,
-            filter: distort ? `url(#${cleanFilterId})` : undefined,
+            backdropFilter: frost,
+            WebkitBackdropFilter: frost,
+            filter: distort && !lens ? `url(#${cleanFilterId})` : undefined,
             isolation: 'isolate',
             ...(useSimplifiedFilter && {
               transform: 'translateZ(0)',

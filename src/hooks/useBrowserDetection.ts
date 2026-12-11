@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react'
 // RegExp patterns hoisted to module level for performance
 const IOS_REGEX = /iPad|iPhone|iPod/
 const SAFARI_REGEX = /^((?!chrome|android).)*safari/i
+// Not matched by Chrome on iOS ("CriOS"), which runs on WebKit
+const CHROMIUM_REGEX = /Chrom(e|ium)\//
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)'
@@ -21,6 +23,13 @@ const hasLimitedFilterSupport = (): boolean => {
   const isSafari = SAFARI_REGEX.test(ua)
 
   return isIOS || isSafari
+}
+
+// Only Chromium applies SVG filters through backdrop-filter. CSS.supports()
+// can't tell: other engines accept the syntax and then render nothing
+const isChromium = (): boolean => {
+  if (typeof window === 'undefined') return false
+  return CHROMIUM_REGEX.test(window.navigator.userAgent)
 }
 
 const matches = (query: string): boolean => {
@@ -72,7 +81,14 @@ export const useBrowserDetection = () => {
     serverSnapshot
   )
 
+  const chromium = useSyncExternalStore(
+    subscribeToNothing,
+    isChromium,
+    serverSnapshot
+  )
+
   return {
+    supportsRefraction: chromium && !limitedFilterSupport && !isReducedMotion,
     useSimplifiedFilter: limitedFilterSupport || isReducedMotion,
     prefersReducedMotion: isReducedMotion,
     prefersReducedTransparency: isReducedTransparency,
