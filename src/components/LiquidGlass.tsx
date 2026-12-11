@@ -24,8 +24,13 @@ function LiquidGlassRender(
     as: Component = 'div',
     style,
     disabled = false,
+    nativeDisabled,
     ...rest
-  }: LiquidGlassProps,
+  }: LiquidGlassProps & {
+    // Internal, used by GlassButton: `disabled` above means "no effect", so the
+    // element's own disabled attribute needs another way in
+    nativeDisabled?: boolean
+  },
   ref: Ref<HTMLElement>
 ) {
   const filterId = useId()
@@ -77,7 +82,13 @@ function LiquidGlassRender(
       }
 
   return (
-    <Component ref={ref} className={className} style={wrapperStyle} {...rest}>
+    <Component
+      ref={ref}
+      className={className}
+      style={wrapperStyle}
+      {...rest}
+      {...(nativeDisabled && { disabled: true })}
+    >
       {distort && (
         <svg
           aria-hidden="true"

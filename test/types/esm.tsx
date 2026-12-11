@@ -3,6 +3,8 @@
 // a guard: if the types silently degrade to `any`, it becomes unused and fails
 import { createRef } from 'react'
 import {
+  GlassButton,
+  GlassCard,
   LiquidGlass,
   useBrowserDetection,
   type LiquidGlassProps,
@@ -62,3 +64,32 @@ const stored: LiquidGlassProps = { as: 'section', backdropBlur: 3, id: 'x' }
 export const spread = <LiquidGlass {...stored} />
 
 export const Wrapper = (props: LiquidGlassProps) => <LiquidGlass {...props} />
+
+// --- GlassButton and GlassCard ---
+
+export const button = (
+  <GlassButton size="lg" type="submit" disabled refraction={0.5}>
+    send
+  </GlassButton>
+)
+
+export const linkButton = (
+  <GlassButton as="a" href="/docs">
+    docs
+  </GlassButton>
+)
+
+// @ts-expect-error there is no xl size
+export const badSize = <GlassButton size="xl">send</GlassButton>
+
+// @ts-expect-error a button has no href
+export const buttonWithHref = <GlassButton href="/docs">docs</GlassButton>
+
+export const cardElement = (
+  <GlassCard as="article" aria-label="card" backdropBlur={8}>
+    content
+  </GlassCard>
+)
+
+// @ts-expect-error refraction is a number
+export const badRefraction = <GlassCard refraction="high">content</GlassCard>

@@ -1,4 +1,5 @@
 import type {
+  ButtonHTMLAttributes,
   ComponentPropsWithRef,
   CSSProperties,
   ElementType,
@@ -72,3 +73,40 @@ export interface LiquidGlassComponent {
   ): ReactElement | null
   displayName?: string
 }
+
+export type GlassButtonSize = 'sm' | 'md' | 'lg'
+
+export interface GlassButtonOwnProps extends Omit<
+  LiquidGlassOwnProps,
+  'disabled'
+> {
+  /** Padding and text size. Default `md` */
+  size?: GlassButtonSize
+
+  /** Disables the button (the native `disabled` state) */
+  disabled?: boolean
+
+  /** Set to false to render a plain button without the glass effect */
+  effect?: boolean
+}
+
+/** Element-agnostic props, handy for wrappers around GlassButton */
+export interface GlassButtonProps
+  extends
+    Omit<ButtonHTMLAttributes<HTMLElement>, keyof GlassButtonOwnProps>,
+    GlassButtonOwnProps {
+  /** Element or component to render. Default `button` */
+  as?: ElementType
+  /** Destination, when rendered as a link */
+  href?: string
+}
+
+export interface GlassButtonComponent {
+  <T extends ElementType = 'button'>(
+    props: PolymorphicProps<T, GlassButtonOwnProps>
+  ): ReactElement | null
+  displayName?: string
+}
+
+/** GlassCard takes the same props as LiquidGlass, with its own defaults */
+export type GlassCardComponent = LiquidGlassComponent
