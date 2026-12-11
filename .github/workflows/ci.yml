@@ -36,6 +36,9 @@ jobs:
       - name: Validate packaging (publint)
         run: pnpm run lint:pkg
 
+      - name: Validate published types (nodenext consumer + attw)
+        run: pnpm run test:types && pnpm run lint:types
+
       - name: Report bundle size
         run: du -h dist/index.js dist/index.cjs
 
@@ -57,3 +60,4 @@ jobs:
       - run: pnpm add -D react@18 react-dom@18 @types/react@18 @types/react-dom@18
       - run: pnpm run test:run
       - run: pnpm run build:lib
+      - run: pnpm run test:types
