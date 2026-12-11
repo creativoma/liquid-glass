@@ -33,4 +33,13 @@ describe('LiquidGlass server-side rendering', () => {
     expect(html).toContain('plain content')
     expect(html).not.toContain('<filter')
   })
+
+  it('renders the regular effect when refraction is requested', () => {
+    const html = renderToString(
+      <LiquidGlass refraction={0.8}>content</LiquidGlass>
+    )
+
+    expect(html).toContain('feDisplacementMap')
+    expect(html).not.toContain('feImage')
+  })
 })

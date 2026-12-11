@@ -1,5 +1,5 @@
 import { FC, ReactNode, useState } from 'react'
-import { LiquidGlass } from '@creativoma/liquid-glass'
+import { GlassButton, GlassCard, LiquidGlass } from '@creativoma/liquid-glass'
 import SectionHeading from './SectionHeading'
 import Reveal from './Reveal'
 import CopyButton from './CopyButton'
@@ -13,6 +13,64 @@ interface Demo {
 }
 
 const DEMOS: Demo[] = [
+  {
+    name: 'Refraction lens',
+    background:
+      'repeating-linear-gradient(45deg, #facc15 0 12px, #7c3aed 12px 24px, #0ea5e9 24px 36px, #0a0f1e 36px 48px)',
+    code: `<LiquidGlass
+  refraction={0.9}
+  backdropBlur={1}
+  className="rounded-3xl p-10"
+>
+  Lens
+</LiquidGlass>`,
+    render: (
+      <LiquidGlass
+        refraction={0.9}
+        backdropBlur={1}
+        tintColor="rgba(255,255,255,0.08)"
+        className="grid h-40 w-60 place-items-center rounded-3xl"
+      >
+        <span className="rounded-full bg-black/60 px-4 py-1.5 text-sm font-semibold text-white">
+          refraction
+        </span>
+      </LiquidGlass>
+    ),
+  },
+  {
+    name: 'GlassButton',
+    background:
+      'radial-gradient(circle at 70% 70%, #22d3ee 0%, #4f46e5 45%, #0a0f1e 100%)',
+    code: `<GlassButton size="sm">Small</GlassButton>
+<GlassButton>Medium</GlassButton>
+<GlassButton size="lg">Large</GlassButton>
+<GlassButton disabled>Disabled</GlassButton>`,
+    render: (
+      <div className="flex flex-col items-center gap-3 text-white">
+        <GlassButton size="sm">Small</GlassButton>
+        <GlassButton>Medium</GlassButton>
+        <GlassButton size="lg">Large</GlassButton>
+        <GlassButton disabled>Disabled</GlassButton>
+      </div>
+    ),
+  },
+  {
+    name: 'GlassCard',
+    background:
+      'linear-gradient(135deg, #f59e0b 0%, #db2777 50%, #1e1b4b 100%)',
+    code: `<GlassCard className="w-60">
+  <h3>Weekly report</h3>
+  <p>Rounded, padded and frosted by default.</p>
+</GlassCard>`,
+    render: (
+      <GlassCard className="w-60 text-white">
+        <h3 className="mb-1 text-sm font-semibold">Weekly report</h3>
+        <p className="text-xs text-white/70">
+          Rounded, padded and frosted by default.
+        </p>
+      </GlassCard>
+    ),
+  },
   {
     name: 'Button',
     background:

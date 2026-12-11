@@ -36,13 +36,13 @@ const FEATURES: Feature[] = [
     icon: <TypeIcon size={20} />,
     title: 'TypeScript-first',
     description:
-      'Fully typed props, polymorphic `as` element, and split type declarations for ESM and CJS consumers.',
+      'Props and refs follow the element you pick with `as`, with working types under bundler and nodenext resolution.',
   },
   {
     icon: <FeatherIcon size={20} />,
     title: 'Featherweight',
     description:
-      'Around 1.4 kB gzipped, zero runtime dependencies. React is the only peer.',
+      'Under 4 kB gzipped, zero runtime dependencies. React is the only peer.',
   },
   {
     icon: <CompassIcon size={20} />,

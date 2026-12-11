@@ -78,7 +78,7 @@ const Hero: FC = () => {
       icon: <StarIcon size={13} />,
       label: `${formatCount(stars)} stars`,
     },
-    { icon: <FeatherIcon size={13} />, label: '~1.4 kB gzipped' },
+    { icon: <FeatherIcon size={13} />, label: '< 4 kB gzipped' },
     { icon: <ServerIcon size={13} />, label: 'SSR-ready' },
   ].filter(Boolean) as { icon: ReactNode; label: string }[]
 
@@ -95,7 +95,7 @@ const Hero: FC = () => {
           className="mb-6 inline-flex items-center gap-2 rounded-full border border-(--color-electric-purple)/30 bg-black/40 px-4 py-1.5 text-xs font-medium tracking-wider text-(--color-electric-purple) backdrop-blur-sm transition-colors hover:border-(--color-electric-purple)/60"
         >
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-(--color-cyan-glow)" />
-          v{VERSION} — now SSR-ready
+          v{VERSION} — now with edge refraction
           <ArrowRightIcon size={12} />
         </a>
 
@@ -106,9 +106,9 @@ const Hero: FC = () => {
         </h1>
 
         <p className="mb-8 max-w-lg text-lg leading-relaxed text-white/65 sm:text-xl">
-          A single React component that wraps anything in organic, frosted
-          liquid glass. SVG displacement, backdrop blur, zero dependencies — and
-          it renders on the server.
+          React components that wrap anything in organic, frosted liquid glass.
+          SVG displacement, lens-like refraction, zero dependencies — and they
+          render on the server.
         </p>
 
         <div className="mb-10 flex flex-wrap items-center gap-3">

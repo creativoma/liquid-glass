@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-11
+
+### Added
+
+- `refraction` prop (0 to 1, off by default): the rim of the glass bends the backdrop like a lens, following the element's size and corner radius. Chromium only; Safari, Firefox, server rendering and reduced-motion/transparency users get the regular effect
+- `GlassButton`: a native button made of glass, with `size`, `effect`, a real `disabled` state, press feedback and link mode (`as="a"`)
+- `GlassCard`: `LiquidGlass` with card defaults
+- `ref` forwarding on React 18, and a typed `as` prop: the accepted props and `ref` follow the element you render
+- Support for `prefers-reduced-transparency`: no distortion and a heavy frost
+- `useBrowserDetection` also returns `supportsRefraction` and `prefersReducedTransparency`
+- `llms.txt` (shipped in the package) and an agent skill (`npx skills add creativoma/liquid-glass`)
+- Releases are published from GitHub Actions with npm provenance
+
+### Fixed
+
+- Types were silently `any` with `moduleResolution: node16` or `nodenext`, because the published declarations used extensionless relative imports ([#4](https://github.com/creativoma/liquid-glass/issues/4)). Declarations are now bundled into one file, and CI type-checks the package as a consumer would
+- Toggling `disabled` remounted the children and lost their state
+- `as="li"` and similar produced invalid HTML, because the SVG filter was rendered as a sibling of the element
+- `as="button"`, `"span"` and `"label"` contained `<div>` elements
+
+### Changed
+
+- **DOM structure**: the component now renders a single root element, with the SVG filter inside it, and children are always wrapped in the content element (`display: contents` when `disabled`). CSS that relied on the SVG sibling or on direct children while disabled may need updating
+- Removed filter primitives whose output was never used (specular lighting and component transfer), saving GPU work. The rendering differs imperceptibly (at most 5 of 255 per colour channel)
+- TailwindCSS is no longer listed as a requirement; it never was one
+
+### Security
+
+- Updated development dependencies, clearing every open advisory. None of them affected the published package, which has no dependencies
+- CI runs with read-only permissions and actions pinned by commit; the demo deploy now installs from the lockfile
+
 ## [1.5.0] - 2026-08-27
 
 ### Fixed

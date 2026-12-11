@@ -11,6 +11,7 @@ interface PlaygroundState {
   displacementScale: number
   turbulenceFrequency: number
   turbulenceSeed: number
+  refraction: number
   disabled: boolean
 }
 
@@ -30,6 +31,7 @@ const PRESETS: { name: string; state: Partial<PlaygroundState> }[] = [
       displacementScale: 60,
       turbulenceFrequency: 0.008,
       turbulenceSeed: 1.5,
+      refraction: 0,
       disabled: false,
     },
   },
@@ -41,6 +43,7 @@ const PRESETS: { name: string; state: Partial<PlaygroundState> }[] = [
       displacementScale: 40,
       turbulenceFrequency: 0.005,
       turbulenceSeed: 2,
+      refraction: 0,
       disabled: false,
     },
   },
@@ -52,6 +55,16 @@ const PRESETS: { name: string; state: Partial<PlaygroundState> }[] = [
       displacementScale: 200,
       turbulenceFrequency: 0.012,
       turbulenceSeed: 5,
+      refraction: 0,
+      disabled: false,
+    },
+  },
+  {
+    name: 'Lens',
+    state: {
+      backdropBlur: 1,
+      tintOpacity: 6,
+      refraction: 0.8,
       disabled: false,
     },
   },
@@ -63,6 +76,7 @@ const PRESETS: { name: string; state: Partial<PlaygroundState> }[] = [
       displacementScale: 300,
       turbulenceFrequency: 0.02,
       turbulenceSeed: 8,
+      refraction: 0,
       disabled: false,
     },
   },
@@ -75,6 +89,7 @@ const DEFAULT_STATE: PlaygroundState = {
   displacementScale: 150,
   turbulenceFrequency: 0.008,
   turbulenceSeed: 1.5,
+  refraction: 0,
   disabled: false,
 }
 
@@ -116,14 +131,19 @@ const Playground: FC = () => {
   const tintColor = `rgba(${state.tintRgb}, ${(state.tintOpacity / 100).toFixed(2)})`
   const frequency = `${state.turbulenceFrequency} ${state.turbulenceFrequency}`
 
+  // Refraction replaces the noise distortion, so only show the props in play
+  const distortionProps = state.refraction
+    ? `  refraction={${state.refraction}}`
+    : `  displacementScale={${state.displacementScale}}
+  turbulenceBaseFrequency="${frequency}"
+  turbulenceSeed={${state.turbulenceSeed}}`
+
   const generatedCode = state.disabled
     ? `<LiquidGlass disabled>\n  …\n</LiquidGlass>`
     : `<LiquidGlass
   backdropBlur={${state.backdropBlur}}
   tintColor="${tintColor}"
-  displacementScale={${state.displacementScale}}
-  turbulenceBaseFrequency="${frequency}"
-  turbulenceSeed={${state.turbulenceSeed}}
+${distortionProps}
 >
   …
 </LiquidGlass>`
@@ -166,6 +186,19 @@ const Playground: FC = () => {
                 ))}
               </div>
 
+              <Slider
+                label="refraction"
+                value={state.refraction}
+                display={
+                  state.refraction
+                    ? `${state.refraction} · Chromium only`
+                    : 'off'
+                }
+                min={0}
+                max={1}
+                step={0.1}
+                onChange={(refraction) => patch({ refraction })}
+              />
               <Slider
                 label="backdropBlur"
                 value={state.backdropBlur}
@@ -249,8 +282,9 @@ const Playground: FC = () => {
               <div
                 className="grid min-h-64 flex-1 place-items-center overflow-hidden rounded-2xl p-8"
                 style={{
+                  // Stripes give the distortion something visible to bend
                   background:
-                    'radial-gradient(circle at 25% 25%, #a855f7 0%, #4f46e5 40%, #22d3ee 90%)',
+                    'repeating-linear-gradient(45deg, rgba(255,255,255,0.18) 0 10px, transparent 10px 28px), radial-gradient(circle at 25% 25%, #a855f7 0%, #4f46e5 40%, #22d3ee 90%)',
                 }}
               >
                 <LiquidGlass
@@ -260,6 +294,7 @@ const Playground: FC = () => {
                   displacementScale={state.displacementScale}
                   turbulenceBaseFrequency={frequency}
                   turbulenceSeed={state.turbulenceSeed}
+                  refraction={state.refraction}
                   disabled={state.disabled}
                 >
                   <div className="text-center">
@@ -270,7 +305,11 @@ const Playground: FC = () => {
                     <p className="font-mono text-xs text-white/50">
                       {state.disabled
                         ? 'effect disabled'
-                        : `blur ${state.backdropBlur}px · scale ${state.displacementScale}`}
+                        : `blur ${state.backdropBlur}px · ${
+                            state.refraction
+                              ? `refraction ${state.refraction}`
+                              : `scale ${state.displacementScale}`
+                          }`}
                     </p>
                   </div>
                 </LiquidGlass>

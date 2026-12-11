@@ -58,6 +58,13 @@ const PROPS: {
     description: 'Turbulence seed for different noise patterns',
   },
   {
+    prop: 'refraction',
+    type: 'number',
+    def: '0',
+    description:
+      'Lens-like bend along the rim, 0 to 1. Chromium only, elsewhere the regular effect',
+  },
+  {
     prop: 'as',
     type: 'ElementType',
     def: "'div'",
@@ -86,12 +93,12 @@ const PropsTable: FC = () => (
       eyebrow="API"
       title={
         <>
-          Eleven props.
+          Twelve props.
           <br />
           <span className="text-gradient-electric">Zero mysteries.</span>
         </>
       }
-      description="Everything is optional — drop it in with no props and tune from there. All standard HTML attributes pass through."
+      description="Everything is optional — drop it in with no props and tune from there. Attributes of the element you render pass through. GlassCard takes the same props; GlassButton adds size and effect."
     />
 
     <Reveal>

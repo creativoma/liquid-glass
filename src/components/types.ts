@@ -1,13 +1,19 @@
-import { ReactNode, CSSProperties, ElementType, HTMLAttributes } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  ComponentPropsWithRef,
+  CSSProperties,
+  ElementType,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
+} from 'react'
 
-export interface LiquidGlassProps extends Omit<
-  HTMLAttributes<HTMLElement>,
-  'as'
-> {
+/** Props that belong to the glass itself, whatever element it renders as */
+export interface LiquidGlassOwnProps {
   /** Content to display inside the glass container */
   children?: ReactNode
 
-  /** Additional TailwindCSS classes */
+  /** Additional CSS classes for the root element */
   className?: string
 
   /**
@@ -32,8 +38,12 @@ export interface LiquidGlassProps extends Omit<
   /** Turbulence seed (for different noise patterns) */
   turbulenceSeed?: number
 
-  /** HTML component to render (div, button, section, etc.) */
-  as?: ElementType
+  /**
+   * Edge refraction strength, from 0 (off, the default) to 1: the rim of the
+   * glass bends what is behind it, like a lens. It replaces the noise
+   * distortion. Chromium only; other browsers keep the regular effect
+   */
+  refraction?: number
 
   /** Additional inline styles */
   style?: CSSProperties
@@ -41,3 +51,62 @@ export interface LiquidGlassProps extends Omit<
   /** Disables the glass effect entirely, rendering plain children (useful for low-power devices or perf-sensitive lists) */
   disabled?: boolean
 }
+
+/** Element-agnostic props, handy for wrappers around the component */
+export interface LiquidGlassProps
+  extends
+    Omit<HTMLAttributes<HTMLElement>, 'as' | keyof LiquidGlassOwnProps>,
+    LiquidGlassOwnProps {
+  /** HTML element or component to render (div, button, section, etc.) */
+  as?: ElementType
+}
+
+/** Own props plus everything the element chosen with `as` accepts, `ref` included */
+export type PolymorphicProps<T extends ElementType, Own> = Own & {
+  /** HTML element or component to render (div, button, section, etc.) */
+  as?: T
+} & Omit<ComponentPropsWithRef<T>, keyof Own | 'as'>
+
+export interface LiquidGlassComponent {
+  <T extends ElementType = 'div'>(
+    props: PolymorphicProps<T, LiquidGlassOwnProps>
+  ): ReactElement | null
+  displayName?: string
+}
+
+export type GlassButtonSize = 'sm' | 'md' | 'lg'
+
+export interface GlassButtonOwnProps extends Omit<
+  LiquidGlassOwnProps,
+  'disabled'
+> {
+  /** Padding and text size. Default `md` */
+  size?: GlassButtonSize
+
+  /** Disables the button (the native `disabled` state) */
+  disabled?: boolean
+
+  /** Set to false to render a plain button without the glass effect */
+  effect?: boolean
+}
+
+/** Element-agnostic props, handy for wrappers around GlassButton */
+export interface GlassButtonProps
+  extends
+    Omit<ButtonHTMLAttributes<HTMLElement>, keyof GlassButtonOwnProps>,
+    GlassButtonOwnProps {
+  /** Element or component to render. Default `button` */
+  as?: ElementType
+  /** Destination, when rendered as a link */
+  href?: string
+}
+
+export interface GlassButtonComponent {
+  <T extends ElementType = 'button'>(
+    props: PolymorphicProps<T, GlassButtonOwnProps>
+  ): ReactElement | null
+  displayName?: string
+}
+
+/** GlassCard takes the same props as LiquidGlass, with its own defaults */
+export type GlassCardComponent = LiquidGlassComponent

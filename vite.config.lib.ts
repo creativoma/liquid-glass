@@ -8,7 +8,9 @@ export default defineConfig({
     react(),
     dts({
       insertTypesEntry: true,
-      rollupTypes: true,
+      // One self-contained index.d.ts: extensionless relative imports break
+      // consumers on moduleResolution node16/nodenext (types become `any`)
+      bundleTypes: true,
       compilerOptions: { declarationMap: false },
       exclude: [
         '**/*.test.*',
