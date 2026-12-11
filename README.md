@@ -7,23 +7,23 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18+-61DAFB.svg)](https://reactjs.org/)
 
-A modern React component library featuring liquid frosted glass effect using TailwindCSS and SVG filters. Create elegant glassmorphism interfaces with advanced visual effects.
+Liquid glass for React: a frosted, flowing, lens-like surface you can wrap around anything. One `npm install`, zero dependencies, renders on the server.
 
 **[Live demo →](https://liquid-glass-tan.vercel.app)**
 
+![Refraction lens, GlassButton and GlassCard](https://raw.githubusercontent.com/creativoma/liquid-glass/main/.github/preview.png)
+
 ## Features
 
-- Liquid frosted glass effect with customizable displacement mapping
-- SSR-ready: works out of the box in Next.js (App Router and pages router), Remix, and any server-rendered app
-- Full TypeScript support with comprehensive type definitions
-- TailwindCSS integration for seamless styling
-- Polymorphic component API (render as any HTML element)
-- Cross-browser compatible with Safari/iOS fallback support
-- Respects `prefers-reduced-motion` by automatically using the lighter filter
-- `disabled` prop to fully bypass the effect for low-power devices or long lists
-- Customizable blur, tint, and turbulence parameters
-- Zero dependencies (peer dependencies only)
-- ESM and CJS formats for maximum compatibility
+- Three components: `LiquidGlass`, `GlassButton` and `GlassCard`
+- Liquid distortion with SVG filters, plus opt-in edge `refraction` that bends the backdrop like a lens
+- A real npm package: nothing to copy into your project, upgrades with your package manager
+- Zero dependencies (React is the only peer), under 4 kB gzipped
+- React 18 and 19
+- SSR-ready: Next.js (App Router and pages router), Remix, and any server-rendered app
+- Typed `as` prop: props and `ref` follow the element you render
+- No CSS framework required; works nicely with TailwindCSS
+- Safari/iOS fallback, and respects `prefers-reduced-motion` and `prefers-reduced-transparency`
 
 ## Installation
 
@@ -58,7 +58,7 @@ function App() {
 
 ## API Reference
 
-### Props
+### `LiquidGlass` props
 
 | Prop                      | Type              | Default                     | Description                                                 |
 | ------------------------- | ----------------- | --------------------------- | ----------------------------------------------------------- |
@@ -70,9 +70,80 @@ function App() {
 | `displacementScale`       | `number`          | `150`                       | Displacement map scale (liquid effect intensity)            |
 | `turbulenceBaseFrequency` | `string`          | `'0.008 0.008'`             | Turbulence base frequency (controls noise size)             |
 | `turbulenceSeed`          | `number`          | `1.5`                       | Turbulence seed (for different noise patterns)              |
+| `refraction`              | `number`          | `0`                         | Edge refraction, `0` (off) to `1`. Chromium only            |
 | `as`                      | `ElementType`     | `'div'`                     | HTML component to render (div, button, section, etc.)       |
 | `style`                   | `CSSProperties`   | -                           | Additional inline styles                                    |
 | `disabled`                | `boolean`         | `false`                     | Fully bypasses the glass effect, rendering plain children   |
+
+Any other prop goes to the rendered element and is type-checked against it, `ref` included:
+
+```tsx
+const ref = useRef<HTMLAnchorElement>(null)
+
+<LiquidGlass as="a" href="/docs" ref={ref}>
+  Read the docs
+</LiquidGlass>
+```
+
+## Refraction
+
+`refraction` turns the rim of the glass into a lens that bends whatever is behind it, following the element's size and corner radius.
+
+```jsx
+<LiquidGlass refraction={0.8} backdropBlur={1} className="rounded-3xl p-8">
+  Lens
+</LiquidGlass>
+```
+
+- It **replaces** the noise distortion, so `displacementScale` and the turbulence props have no effect while it is active.
+- It needs SVG filters in `backdrop-filter`, which only Chromium browsers (Chrome, Edge, Opera, Arc…) support. Safari, Firefox, server rendering and users who prefer reduced motion or reduced transparency get the regular effect, so it is safe to ship.
+- It shows best over detailed backgrounds, with little blur and a light tint.
+- A new displacement map is computed whenever the element changes size. Avoid it on very large surfaces or ones that animate their size.
+
+## GlassButton
+
+A real `<button>` (with `type="button"` unless you say otherwise) made of glass, with press feedback.
+
+```jsx
+import { GlassButton } from '@creativoma/liquid-glass'
+
+<GlassButton onClick={save}>Save</GlassButton>
+<GlassButton size="lg" type="submit">Send</GlassButton>
+<GlassButton disabled>Not yet</GlassButton>
+<GlassButton as="a" href="/docs">Docs</GlassButton>
+```
+
+| Prop       | Type                   | Default    | Description                                              |
+| ---------- | ---------------------- | ---------- | -------------------------------------------------------- |
+| `size`     | `'sm' \| 'md' \| 'lg'` | `'md'`     | Padding and text size                                    |
+| `disabled` | `boolean`              | `false`    | The native disabled state (on links: removes the `href`) |
+| `effect`   | `boolean`              | `true`     | `false` renders the button without the glass             |
+| `as`       | `ElementType`          | `'button'` | `'a'`, or your router's `Link`                           |
+
+It also takes every `LiquidGlass` visual prop. Note the difference: on `LiquidGlass`, `disabled` turns off the _effect_; on `GlassButton` it disables the _button_.
+
+While it has keyboard focus the distortion pauses, so the focus ring stays crisp.
+
+## GlassCard
+
+`LiquidGlass` with card defaults: 24px radius, 24px padding and a 4px blur.
+
+```jsx
+import { GlassCard } from '@creativoma/liquid-glass'
+
+function Report() {
+  return (
+    <GlassCard as="article" className="max-w-sm">
+      <h2>Weekly report</h2>
+      <p>Everything is on track.</p>
+    </GlassCard>
+  )
+}
+```
+
+### Overriding the defaults
+
+`style` always wins. Tailwind utilities in `className` (`p-*`, `rounded-*`, and for `GlassButton` also `bg-*`, `border*`, `text-*`, `transition*`) switch off the matching default. With plain CSS classes, use `style`, since the defaults are inline styles.
 
 ## SSR / Next.js
 
@@ -123,12 +194,27 @@ internal wrapper (it keeps them above the blur and tint layers), so `display: fl
 
 ## Accessibility
 
-`LiquidGlass` automatically detects the OS-level `prefers-reduced-motion` setting (via `useBrowserDetection`) and falls back to the lighter Safari/iOS filter when it's set, since the full turbulence + displacement pipeline is the most GPU-intensive path. If you need to opt out entirely — for a reduced-motion mode, a low-power device, or a long list of glass cards — pass `disabled` to render plain children with no filter or backdrop blur:
+With the OS-level `prefers-reduced-transparency` setting, the distortion is removed and the backdrop is frosted heavily (at least 24px of blur) so content stays readable.
+
+`LiquidGlass` also detects the OS-level `prefers-reduced-motion` setting (via `useBrowserDetection`) and falls back to the lighter Safari/iOS filter when it's set, since the full turbulence + displacement pipeline is the most GPU-intensive path. If you need to opt out entirely — for a reduced-motion mode, a low-power device, or a long list of glass cards — pass `disabled` to render plain children with no filter or backdrop blur:
 
 ```jsx
 <LiquidGlass disabled={isLowPowerMode}>
   <div className="p-8">Falls back to plain content</div>
 </LiquidGlass>
+```
+
+## `useBrowserDetection`
+
+The detection the components use is exported, in case your UI needs to adapt too. All values are `false` during server rendering.
+
+```tsx
+const {
+  useSimplifiedFilter, // Safari/iOS or reduced motion
+  supportsRefraction, // Chromium, without reduced motion
+  prefersReducedMotion,
+  prefersReducedTransparency,
+} = useBrowserDetection()
 ```
 
 ## Usage Examples
@@ -234,6 +320,11 @@ pnpm run dev
 pnpm run lint
 pnpm run format
 
+# Tests
+pnpm run test:run
+pnpm run build:lib && pnpm run test:types   # types as a consumer sees them
+pnpm run lint:pkg && pnpm run lint:types    # packaging checks
+
 # Build library
 pnpm run build:lib
 
@@ -242,10 +333,11 @@ pnpm run build:demo
 
 # Preview
 pnpm run preview
-
-# Publish (requires permissions)
-npm publish
 ```
+
+### Releasing
+
+Publishing a GitHub Release tagged `vX.Y.Z` (matching `package.json`) runs [`release.yml`](./.github/workflows/release.yml), which tests, builds and publishes to npm with provenance. It relies on [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers): on npmjs.com, open the package settings and add a GitHub Actions publisher with repository `creativoma/liquid-glass` and workflow `release.yml`.
 
 ## Project Structure
 
@@ -254,16 +346,22 @@ liquid-glass/
 ├── src/
 │   ├── components/
 │   │   ├── LiquidGlass.tsx
+│   │   ├── GlassButton.tsx
+│   │   ├── GlassCard.tsx
 │   │   └── types.ts
 │   ├── hooks/
-│   │   └── useBrowserDetection.ts
+│   │   ├── useBrowserDetection.ts
+│   │   └── useRefraction.ts
+│   ├── refraction/            # Displacement map of the lens
 │   ├── demo/                  # Demo/landing application
 │   ├── main.tsx               # Demo entry point
 │   ├── index.ts               # Library entry point
 │   └── index.css
 ├── dist/                      # Compiled library
 ├── dist-demo/                 # Compiled demo site
-├── public/                    # Demo assets
+├── test/types/                # Type tests against the built package
+├── skills/                    # Agent skill
+├── public/                    # Demo assets and llms.txt
 ├── README.md
 ├── package.json
 ├── tsconfig.json
@@ -276,7 +374,8 @@ liquid-glass/
 
 - React >= 18.0.0
 - React DOM >= 18.0.0
-- TailwindCSS (component uses Tailwind classes)
+
+TailwindCSS is optional: the components style themselves with inline styles. The examples here use Tailwind classes.
 
 CI verifies compatibility with both React 18 and React 19 on every push (see [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)).
 
@@ -296,7 +395,15 @@ This package includes multiple formats for maximum compatibility:
 - **CJS** (`dist/index.cjs`) - For `require()` consumers (Next.js pages router, Jest, plain Node)
 - **TypeScript** (`dist/index.d.ts` / `dist/index.d.cts`) - Type definitions for both entry points
 
-All bundles are prefixed with the `"use client"` directive for React Server Components compatibility.
+All bundles are prefixed with the `"use client"` directive for React Server Components compatibility. Types resolve under `bundler`, `node10`, `node16` and `nodenext`.
+
+## For AI assistants
+
+Point your assistant at [`llms.txt`](https://liquid-glass-tan.vercel.app/llms.txt) (also shipped in the npm package), or install the agent skill:
+
+```bash
+npx skills add creativoma/liquid-glass
+```
 
 ## Contributing
 

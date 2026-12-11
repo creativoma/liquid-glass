@@ -1,9 +1,9 @@
 {
   "name": "@creativoma/liquid-glass",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "packageManager": "pnpm@11.1.1",
-  "description": "A React wrapper component with liquid frosted glass effect using TailwindCSS",
+  "description": "Liquid glass components for React: frosted, flowing, lens-like surfaces. Zero dependencies, SSR-ready.",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -26,6 +26,7 @@
   },
   "files": [
     "dist",
+    "public/llms.txt",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -59,7 +60,13 @@
     "wrapper",
     "ui",
     "typescript",
-    "frontend"
+    "frontend",
+    "refraction",
+    "liquid-glass-react",
+    "glass-button",
+    "glass-card",
+    "nextjs",
+    "ssr"
   ],
   "author": {
     "name": "Mariano Álvarez"

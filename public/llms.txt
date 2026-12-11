@@ -1,0 +1,71 @@
+# @creativoma/liquid-glass
+
+> Liquid glass for React: LiquidGlass, GlassButton and GlassCard. An npm package with zero dependencies, for React 18 and 19, SSR-safe. No CSS framework required.
+
+Install: `npm install @creativoma/liquid-glass`
+
+```tsx
+import { LiquidGlass, GlassButton, GlassCard } from '@creativoma/liquid-glass'
+```
+
+## Which component
+
+- `GlassButton`: anything clickable that performs an action or navigates.
+- `GlassCard`: a block of content (rounded, padded, frosted).
+- `LiquidGlass`: any other surface (navbar, modal, toolbar), or full control.
+
+## LiquidGlass props (all optional)
+
+- `children`: ReactNode
+- `as`: element or component, default `'div'`. Other props and `ref` are typed against it.
+- `className`: classes for the root element. Put the border radius here.
+- `contentClassName`: classes for the wrapper around children. Put flex/grid layout here, NOT in `className`.
+- `style`: CSSProperties for the root element.
+- `backdropBlur`: number in px, default 2.
+- `tintColor`: CSS color, default `'rgba(255, 255, 255, .2)'`.
+- `displacementScale`: number, default 150. Strength of the liquid distortion.
+- `turbulenceBaseFrequency`: string, default `'0.008 0.008'`.
+- `turbulenceSeed`: number, default 1.5.
+- `refraction`: number 0 to 1, default 0. Lens-like bend along the rim; replaces the noise distortion. Chromium only, other browsers show the regular effect.
+- `disabled`: boolean, default false. Turns the EFFECT off (not the element).
+
+## GlassButton
+
+All LiquidGlass visual props, plus:
+
+- `size`: `'sm' | 'md' | 'lg'`, default `'md'`.
+- `disabled`: boolean. Disables the BUTTON.
+- `effect`: boolean, default true. `false` removes the glass.
+- `as`: default `'button'` (with `type="button"`). Use `as="a"` with `href` for links.
+
+## GlassCard
+
+Same props as LiquidGlass. Defaults: border radius 24px, padding 24px, backdropBlur 4.
+
+## Examples
+
+```tsx
+<LiquidGlass as="nav" className="rounded-full px-6 py-3" contentClassName="flex items-center gap-6">
+  <a href="/docs">Docs</a>
+</LiquidGlass>
+
+<GlassButton size="lg" onClick={save}>Save</GlassButton>
+
+<GlassCard className="max-w-sm">
+  <h2>Weekly report</h2>
+</GlassCard>
+
+<LiquidGlass refraction={0.8} backdropBlur={1} className="rounded-3xl p-8">Lens</LiquidGlass>
+```
+
+## Rules
+
+- The effect needs something behind it: place glass over an image, gradient or content.
+- No CSS import and no provider are needed.
+- Works in React Server Component trees without a "use client" wrapper.
+- `className` utilities `p-*` and `rounded-*` replace GlassCard / GlassButton defaults; with plain CSS classes use `style`.
+
+## Links
+
+- Demo: https://liquid-glass-tan.vercel.app
+- Source: https://github.com/creativoma/liquid-glass
