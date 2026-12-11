@@ -1,13 +1,18 @@
-import { ReactNode, CSSProperties, ElementType, HTMLAttributes } from 'react'
+import type {
+  ComponentPropsWithRef,
+  CSSProperties,
+  ElementType,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
+} from 'react'
 
-export interface LiquidGlassProps extends Omit<
-  HTMLAttributes<HTMLElement>,
-  'as'
-> {
+/** Props that belong to the glass itself, whatever element it renders as */
+export interface LiquidGlassOwnProps {
   /** Content to display inside the glass container */
   children?: ReactNode
 
-  /** Additional TailwindCSS classes */
+  /** Additional CSS classes for the root element */
   className?: string
 
   /**
@@ -32,12 +37,31 @@ export interface LiquidGlassProps extends Omit<
   /** Turbulence seed (for different noise patterns) */
   turbulenceSeed?: number
 
-  /** HTML component to render (div, button, section, etc.) */
-  as?: ElementType
-
   /** Additional inline styles */
   style?: CSSProperties
 
   /** Disables the glass effect entirely, rendering plain children (useful for low-power devices or perf-sensitive lists) */
   disabled?: boolean
+}
+
+/** Element-agnostic props, handy for wrappers around the component */
+export interface LiquidGlassProps
+  extends
+    Omit<HTMLAttributes<HTMLElement>, 'as' | keyof LiquidGlassOwnProps>,
+    LiquidGlassOwnProps {
+  /** HTML element or component to render (div, button, section, etc.) */
+  as?: ElementType
+}
+
+/** Own props plus everything the element chosen with `as` accepts, `ref` included */
+export type PolymorphicProps<T extends ElementType, Own> = Own & {
+  /** HTML element or component to render (div, button, section, etc.) */
+  as?: T
+} & Omit<ComponentPropsWithRef<T>, keyof Own | 'as'>
+
+export interface LiquidGlassComponent {
+  <T extends ElementType = 'div'>(
+    props: PolymorphicProps<T, LiquidGlassOwnProps>
+  ): ReactElement | null
+  displayName?: string
 }

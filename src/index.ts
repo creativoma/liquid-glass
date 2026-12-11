@@ -1,3 +1,8 @@
 export { default as LiquidGlass } from './components/LiquidGlass'
-export type { LiquidGlassProps } from './components/types'
+export type {
+  LiquidGlassComponent,
+  LiquidGlassOwnProps,
+  LiquidGlassProps,
+  PolymorphicProps,
+} from './components/types'
 export { useBrowserDetection } from './hooks/useBrowserDetection'

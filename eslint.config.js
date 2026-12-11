@@ -24,5 +24,10 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    // Type-level fixtures, never served by Vite
+    files: ['test/types/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   }
 )

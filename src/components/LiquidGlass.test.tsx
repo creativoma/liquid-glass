@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import LiquidGlass from './LiquidGlass'
 
@@ -8,22 +9,16 @@ vi.mock('../hooks/useBrowserDetection', () => ({
 }))
 
 /**
- * Component renders a Fragment: [<svg/>, <Wrapper>...]
- * container.children[0] = svg (display:none)
- * container.children[1] = wrapper element (div by default)
- *   wrapper.children[0] = backdrop layer
- *   wrapper.children[1] = tint layer
- *   wrapper.children[2] = content layer
+ * The component renders one root element containing, in order, the three glass
+ * layers (backdrop, tint, content) plus the hidden SVG that defines the filter
  */
 const getWrapper = (container: HTMLElement) =>
-  container.children[1] as HTMLElement
+  container.firstElementChild as HTMLElement
 const getLayers = (container: HTMLElement) => {
-  const wrapper = getWrapper(container)
-  return {
-    backdrop: wrapper.children[0] as HTMLElement,
-    tint: wrapper.children[1] as HTMLElement,
-    content: wrapper.children[2] as HTMLElement,
-  }
+  const [backdrop, tint, content] = Array.from(
+    getWrapper(container).children
+  ).filter((el) => el.nodeName.toLowerCase() !== 'svg') as HTMLElement[]
+  return { backdrop, tint, content }
 }
 
 describe('LiquidGlass', () => {
@@ -80,9 +75,14 @@ describe('LiquidGlass', () => {
       expect(getWrapper(container).nodeName).toBe('BUTTON')
     })
 
-    it('renders exactly 3 internal layers', () => {
-      const { container } = render(<LiquidGlass>content</LiquidGlass>)
-      expect(getWrapper(container).children).toHaveLength(3)
+    it('adds nothing to its parent besides the element itself', () => {
+      const { container } = render(
+        <ul>
+          <LiquidGlass as="li">item</LiquidGlass>
+        </ul>
+      )
+      const list = container.querySelector('ul') as HTMLUListElement
+      expect(Array.from(list.children).map((el) => el.nodeName)).toEqual(['LI'])
     })
 
     it('renders SVG filter element', () => {
@@ -96,10 +96,13 @@ describe('LiquidGlass', () => {
       expect(container.querySelector('feTurbulence')).toBeInTheDocument()
     })
 
-    it('SVG is hidden', () => {
+    it('SVG takes no space and is hidden from assistive technology', () => {
       const { container } = render(<LiquidGlass>content</LiquidGlass>)
       const svg = container.querySelector('svg') as SVGElement
-      expect(svg.style.display).toBe('none')
+      expect(svg).toHaveAttribute('aria-hidden', 'true')
+      expect(svg.style.position).toBe('absolute')
+      expect(svg.style.width).toBe('0px')
+      expect(svg.style.height).toBe('0px')
     })
   })
 
@@ -301,6 +304,73 @@ describe('LiquidGlass', () => {
       expect(wrapper).toHaveClass('custom-class')
       expect(wrapper.style.borderRadius).toBe('16px')
       expect(wrapper.style.boxShadow).toBe('')
+    })
+  })
+
+  describe('valid HTML inside phrasing-only elements', () => {
+    it.each(['button', 'span', 'label'] as const)(
+      'puts no div inside a %s',
+      (tag) => {
+        const { container } = render(<LiquidGlass as={tag}>text</LiquidGlass>)
+        expect(getWrapper(container).querySelector('div')).toBeNull()
+      }
+    )
+
+    it('keeps the content layer a block inside a button', () => {
+      const { container } = render(<LiquidGlass as="button">text</LiquidGlass>)
+      expect(getLayers(container).content.style.display).toBe('block')
+    })
+
+    it('lets contentClassName decide the display inside a button', () => {
+      const { container } = render(
+        <LiquidGlass as="button" contentClassName="flex">
+          text
+        </LiquidGlass>
+      )
+      expect(getLayers(container).content.style.display).toBe('')
+    })
+  })
+
+  describe('ref', () => {
+    it('points at the root element', () => {
+      const ref = createRef<HTMLElement>()
+      const { container } = render(
+        <LiquidGlass as="section" ref={ref}>
+          content
+        </LiquidGlass>
+      )
+      expect(ref.current).toBe(getWrapper(container))
+    })
+  })
+
+  describe('toggling disabled', () => {
+    it('adds no layout box around children while disabled', () => {
+      render(
+        <LiquidGlass disabled>
+          <p>text</p>
+        </LiquidGlass>
+      )
+      expect(screen.getByText('text').parentElement?.style.display).toBe(
+        'contents'
+      )
+    })
+
+    it('keeps the state of its children', () => {
+      const view = (disabled: boolean) => (
+        <LiquidGlass disabled={disabled}>
+          <input aria-label="name" defaultValue="" />
+        </LiquidGlass>
+      )
+      const { rerender } = render(view(false))
+      fireEvent.change(screen.getByLabelText('name'), {
+        target: { value: 'typed' },
+      })
+
+      rerender(view(true))
+      expect(screen.getByLabelText('name')).toHaveValue('typed')
+
+      rerender(view(false))
+      expect(screen.getByLabelText('name')).toHaveValue('typed')
     })
   })
 
